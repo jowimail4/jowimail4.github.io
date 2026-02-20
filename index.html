@@ -41,5 +41,47 @@
 
   <body>
     <div id="root"></div>
+
+<!-- Event -->
+<script>
+(function () {
+  const CURRENCY = "MAD";  :contentReference[oaicite:10]{index=10}  const VALUE = 329;        // Montant à envoyer (ex: 349)
+
+  function firePurchaseOnce() {
+    if (!window.fbq) return;
+    const key = "meta_purchase_sent_v1";
+    if (sessionStorage.getItem(key)) return;
+
+    window.fbq('track', 'Purchase', { value: VALUE, currency: CURRENCY });
+    sessionStorage.setItem(key, "1");
+    console.log("[Meta] Purchase fired", VALUE, CURRENCY);
+  }
+
+  // Déclenchement quand la confirmation de succès apparaît dans le DOM
+  const successText = "✅ تم تأكيد طلبك بنجاح";
+
+  const observer = new MutationObserver(() => {
+    if (document.body && document.body.innerText.includes(successText)) {
+      firePurchaseOnce();
+      observer.disconnect();
+    }
+  });
+
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  // Au cas où la page charge déjà avec le succès (rare)
+  if (document.body && document.body.innerText.includes(successText)) {
+    firePurchaseOnce();
+    observer.disconnect();
+  }
+})();
+</script>
+
+
+
+
+
+
+    
   </body>
 </html>
